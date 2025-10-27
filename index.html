@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Hapimag Maintenance AI · Playa de Aro</title>
+  <style>
+    /* ====== RESET BASE ====== */
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0f1115;          /* gris/negro industrial */
+      color: #f2f2f5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", Roboto, "Helvetica Neue", sans-serif;
+      line-height: 1.4;
+      padding-bottom: 6rem; /* para que el footer fijo no tape contenido en móvil */
+    }
+
+    /* ====== TOP BAR ====== */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      background: radial-gradient(circle at 0% 0%, rgba(32,36,43,.8) 0%, rgba(15,17,21,.4) 60%);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding: 1rem 1.25rem 1rem 1.25rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+    }
+
+    .brand {
+      display: flex;
+      gap: .75rem;
+      align-items: flex-start;
+    }
+
+    .brand-icon {
+      font-size: 1.5rem;
+      line-height: 1.5rem;
+      background: #1e222b;
+      border: 1px solid rgba(255,255,255,0.08);
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: .75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.9);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand-title {
+      font-size: .9rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.03em;
+    }
+    .brand-sub {
+      font-size: .7rem;
+      color: #8a8f9f;
+      font-weight: 400;
+      margin-top: .15rem;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .7rem;
+      font-weight: 500;
+      background: rgba(0,255,153,0.07);
+      border: 1px solid rgba(0,255,153,0.3);
+      color: rgb(0,255,153);
+      padding: .4rem .6rem;
+      border-radius: .5rem;
+      line-height: 1rem;
+      white-space: nowrap;
+    }
+
+    .status-pill .dot {
+      width: .4rem;
+      height: .4rem;
+      background: rgb(0,255,153);
+      border-radius: 999px;
+      box-shadow: 0 0 8px rgba(0,255,153,.8);
+    }
+
+    /* ====== WRAPPER GLOBAL ====== */
+    .wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1rem 4rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ====== BLOQUE DASHBOARD SUPERIOR ====== */
+    .section-card {
+      background: radial-gradient(circle at 0% 0%, rgba(34,38,46,.6) 0%, rgba(18,20,26,.3) 70%);
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow:
+        0 32px 64px rgba(0,0,0,0.9),
+        0 2px 4px rgba(0,0,0,0.6) inset;
+      border-radius: 1rem;
+      padding: 1rem 1rem 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+
+    .section-title {
+      font-size: .8rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .mini-timestamp {
+      font-size: .7rem;
+      color: #8a8f9f;
+      font-weight: 400;
+    }
+
+    /* KPIs fila */
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+
+    .kpi-box {
+      flex: 1 1 5rem;
+      min-width: 5rem;
+      background: #1a1d24;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: .75rem;
+      padding: .75rem .75rem;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+
+    .kpi-label {
+      font-size: .7rem;
+      color: #8a8f9f;
+      font-weight: 400;
+    }
+    .kpi-value {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.03em;
+    }
+
+    .kpi-badge {
+      font-size: .8rem;
+      font-weight: 600;
+      padding: .2rem .5rem;
+      border-radius: .4rem;
+      width: fit-content;
+    }
+    .badge-low {
+      background: rgba(0,255,153,0.08);
+      color: rgb(0,255,153);
+      border: 1px solid rgba(0,255,153,0.4);
+    }
+
+    /* Alertas */
+    .alerts-block {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+    .alert-line {
+      display: flex;
+      gap: .5rem;
+      align-items: flex-start;
+      background: #13151a;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: .6rem;
+      padding: .6rem .75rem;
+      font-size: .75rem;
+      line-height: 1.2rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.9);
+    }
+    .alert-icon {
+      font-weight: 600;
+      font-size: .8rem;
+      line-height: 1rem;
+    }
+    .alert-icon.warn {
+      color: rgb(255,196,0);
+      text-shadow: 0 0 8px rgba(255,196,0,.6);
+    }
+    .alert-icon.info {
+      color: rgb(0,153,255);
+      text-shadow: 0 0 8px rgba(0,153,255,.6);
+    }
+    .alert-text {
+      color: #d1d5e0;
+    }
+
+    /* ====== GRID DE MÓDULOS (MENÚ PRINCIPAL) ====== */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: .75rem;
+    }
+
+    @media(min-width:600px){
+      .menu-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media(min-width:900px){
+      .menu-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    .menu-card {
+      display: flex;
+      position: relative;
+      background: linear-gradient(145deg, rgba(28,31,39,.8) 0%, rgba(15,17,21,.4) 70%);
+      border-radius: 1rem;
+      border: 1px solid rgba(255,255,255,0.05);
+      padding: 1rem;
+      text-decoration: none;
+      box-shadow:
+        0 32px 64px rgba(0,0,0,0.9),
+        0 2px 4px rgba(0,0,0,0.6) inset;
+      color: #fff;
+      min-height: 6rem;
+      overflow: hidden;
+      gap: .75rem;
+    }
+
+    .menu-card:hover {
+      background: radial-gradient(circle at 0% 0%, rgba(45,50,62,.8) 0%, rgba(15,17,21,.4) 70%);
+      border: 1px solid rgba(0,255,153,0.4);
+      box-shadow:
+        0 40px 80px rgba(0,0,0,1),
+        0 0 20px rgba(0,255,153,.3);
+      transition: all .12s linear;
+    }
+
+    .menu-icon {
+      font-size: 1.4rem;
+      line-height: 1.4rem;
+      background: #1e222b;
+      border: 1px solid rgba(255,255,255,0.08);
+      width: 2.5rem;
+      height: 2.5rem;
+      min-width: 2.5rem;
+      border-radius: .75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.9);
+    }
+
+    .menu-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+    }
+    .menu-title {
+      font-size: .9rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.03em;
+    }
+    .menu-desc {
+      font-size: .7rem;
+      color: #8a8f9f;
+      line-height: 1rem;
+    }
+
+    .menu-status-pill {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      min-width: fit-content;
+    }
+
+    .pill {
+      font-size: .65rem;
+      font-weight: 500;
+      line-height: .8rem;
+      padding: .4rem .5rem;
+      border-radius: .5rem;
+      border: 1px solid;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      white-space: nowrap;
+    }
+    .pill-ok {
+      color: rgb(0,255,153);
+      background: rgba(0,255,153,0.07);
+      border-color: rgba(0,255,153,0.3);
+      box-shadow: 0 0 10px rgba(0,255,153,.4);
+    }
+    .pill-warn {
+      color: rgb(255,196,0);
+      background: rgba(255,196,0,0.07);
+      border-color: rgba(255,196,0,0.4);
+      box-shadow: 0 0 10px rgba(255,196,0,.4);
+    }
+    .pill-alert {
+      color: rgb(255,70,70);
+      background: rgba(255,70,70,0.07);
+      border-color: rgba(255,70,70,0.4);
+      box-shadow: 0 0 10px rgba(255,0,0,.4);
+    }
+    .pill-neutral {
+      color: #8a8f9f;
+      background: rgba(138,143,159,0.07);
+      border-color: rgba(138,143,159,0.4);
+      box-shadow: 0 0 10px rgba(138,143,159,.3);
+    }
+
+    /* ====== FOOTER (FIJO) ====== */
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(18,20,26,0.8);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      box-shadow: 0 -20px 40px rgba(0,0,0,0.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: .75rem 1rem;
+      z-index: 50;
+    }
+
+    .foot-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .foot-title {
+      font-size: .75rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.03em;
+    }
+    .foot-sub {
+      font-size: .6rem;
+      color: #8a8f9f;
+      line-height: .9rem;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .foot-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .quick-btn {
+      appearance: none;
+      border: 1px solid rgba(0,255,153,0.4);
+      background: rgba(0,255,153,0.09);
+      color: rgb(0,255,153);
+      font-size: .75rem;
+      font-weight: 600;
+      line-height: 1rem;
+      padding: .6rem .8rem;
+      border-radius: .6rem;
+      box-shadow:
+        0 0 12px rgba(0,255,153,.6),
+        0 24px 48px rgba(0,0,0,1);
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .quick-btn:active {
+      box-shadow:
+        0 0 4px rgba(0,255,153,.8),
+        0 8px 16px rgba(0,0,0,1);
+      transform: translateY(1px);
+      transition: all .05s linear;
+    }
+
+    /* ====== MODAL NUEVA INCIDENCIA (oculto al inicio) ====== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 999;
+    }
+
+    .modal-card {
+      background: #1a1d24;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 1rem;
+      box-shadow: 0 40px 120px rgba(0,0,0,.95);
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      gap: 1rem;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      color: #fff;
+    }
+
+    .modal-title {
+      font-size: .9rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 0;
+      color: #8a8f9f;
+      font-size: 1rem;
+      line-height: 1rem;
+      cursor: pointer;
+    }
+
+    .modal-field {
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+
+    .modal-label {
+      font-size: .7rem;
+      color: #8a8f9f;
+    }
+
+    .modal-input,
+    .modal-select,
+    .modal-textarea {
+      width: 100%;
+      background: #0f1115;
+      border: 1px solid rgba(255,255,255,.1);
+      color: #fff;
+      border-radius: .5rem;
+      font-size: .8rem;
+      padding: .6rem .7rem;
+      box-shadow: 0 16px 32px rgba(0,0,0,.9) inset;
+      outline: none;
+    }
+
+    .modal-textarea {
+      min-height: 4rem;
+      resize: none;
+      line-height: 1.2rem;
+    }
+
+    .modal-btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: .5rem;
+    }
+
+    .btn-cancel {
+      appearance: none;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,.2);
+      color: #8a8f9f;
+      font-size: .75rem;
+      font-weight: 500;
+      line-height: 1rem;
+      padding: .6rem .8rem;
+      border-radius: .6rem;
+      cursor: pointer;
+    }
+    .btn-send {
+      appearance: none;
+      border: 1px solid rgba(0,255,153,0.4);
+      background: rgba(0,255,153,0.09);
+      color: rgb(0,255,153);
+      font-size: .75rem;
+      font-weight: 600;
+      line-height: 1rem;
+      padding: .6rem .8rem;
+      border-radius: .6rem;
+      box-shadow:
+        0 0 12px rgba(0,255,153,.6),
+        0 24px 48px rgba(0,0,0,1);
+      cursor: pointer;
+    }
+
+    .send-note {
+      font-size: .6rem;
+      color: #8a8f9f;
+      line-height: .8rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- ====== TOP BAR ====== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🔧</div>
+      <div class="brand-text">
+        <div class="brand-title">HAPIMAG MAINTENANCE AI</div>
+        <div class="brand-sub">Playa de Aro · Operaciones técnicas</div>
+      </div>
+    </div>
+
+    <div class="status-pill">
+      <span class="dot"></span>
+      <span>Operativo</span>
+    </div>
+  </header>
+
+  <!-- ====== CONTENIDO ====== -->
+  <main class="wrapper">
+
+    <!-- BLOQUE DASHBOARD / KPIs -->
+    <section class="section-card">
+      <div class="section-header-row">
+        <h2 class="section-title">Dashboard general</h2>
+        <div class="mini-timestamp" id="timestamp">Actualizado ahora</div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <div class="kpi-label">Incidencias abiertas</div>
+          <div class="kpi-value" id="kpi-incidencias">3</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Revisiones próximas</div>
+          <div class="kpi-value" id="kpi-revisiones">2</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Riesgo legal</div>
+          <div class="kpi-badge badge-low" id="kpi-riesgo">Bajo</div>
+        </div>
+      </div>
+
+      <div class="alerts-block" id="alerts-block">
+        <div class="alert-line">
+          <span class="alert-icon warn">⚠</span>
+          <span class="alert-text">Batería baja Carryall 1 · Zona jardín sur</span>
+        </div>
+        <div class="alert-line">
+          <span class="alert-icon info">ℹ</span>
+          <span class="alert-text">Inspección legionela ACS edificio A en 5 días</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRID DEL MENÚ PRINCIPAL -->
+    <section class="menu-grid">
+
+      <div class="menu-card">
+        <div class="menu-icon">🚐</div>
+        <div class="menu-main">
+          <div class="menu-title">Vehículos y movilidad</div>
+          <div class="menu-desc">Estado flota interna, baterías, partes</div>
+        </div>
+        <div class="menu-status-pill">
+          <span class="pill pill-ok">4 activos</span>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-icon">🏭</div>
+        <div class="menu-main">
+          <div class="menu-title">Instalaciones técnicas</div>
+          <div class="menu-desc">Aerotermia, ACS, clima, piscina, FV</div>
+        </div>
+        <div class="menu-status-pill">
+          <span class="pill pill-warn">1 alerta</span>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-icon">🛠️</div>
+        <div class="menu-main">
+          <div class="menu-title">Incidencias</div>
+          <div class="menu-desc">Abrir ticket, asignar técnico, cerrar</div>
+        </div>
+        <div class="menu-status-pill">
+          <span class="pill pill-alert" id="inc-abiertas-pill">3 abiertas</span>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-icon">📅</div>
+        <div class="menu-main">
+          <div class="menu-title">Checklist legal</div>
+          <div class="menu-desc">CTE / UNE / inspecciones / ECA</div>
+        </div>
+        <div class="menu-status-pill">
+          <span class="pill pill-ok">al día</span>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-icon">📦</div>
+        <div class="menu-main">
+          <div class="menu-title">Inventario / Almacén</div>
+          <div class="menu-desc">Repuestos críticos y consumibles</div>
+        </div>
+        <div class="menu-status-pill">
+          <span class="pill pill-warn">2 bajo stock</span>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-icon">📈</div>
+        <div class="menu-main">
+          <div class="menu-title">CAPEX & Proyectos</div>
+          <div class="menu-desc">Inversiones, ahorro energético, riesgos</div>
+        </div>
+        <div class="menu-status-pill">
+          <span class="pill pill-ok">€ aprobado</span>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-icon">📚</div>
+        <div class="menu-main">
+          <div class="menu-title">Documentación técnica</div>
+          <div class="menu-desc">Planos, manuales, procedimientos internos</div>
+        </div>
+        <div class="menu-status-pill">
+          <span class="pill pill-neutral">42 docs</span>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-icon">🤖</div>
+        <div class="menu-main">
+          <div class="menu-title">Asistente IA</div>
+          <div class="menu-desc">Preguntar al sistema en lenguaje normal</div>
+        </div>
+        <div class="menu-status-pill">
+          <span class="pill pill-ok">online</span>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-icon">⚙️</div>
+        <div class="menu-main">
+          <div class="menu-title">Configuración / Accesos</div>
+          <div class="menu-desc">Usuarios, permisos, copias, idiomas</div>
+        </div>
+        <div class="menu-status-pill">
+          <span class="pill pill-neutral">admin</span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ====== FOOTER FIJO / ACCIÓN RÁPIDA ====== -->
+  <footer class="footer">
+    <div class="foot-left">
+      <div class="foot-title">Hapimag Playa de Aro</div>
+      <div class="foot-sub">Panel interno de mantenimiento</div>
+    </div>
+    <div class="foot-right">
+      <button class="quick-btn" id="new-issue-btn">+ Nueva incidencia</button>
+    </div>
+  </footer>
+
+  <!-- ====== MODAL NUEVA INCIDENCIA (POPUP) ====== -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">Nueva incidencia</div>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-label">Ubicación / Equipo</label>
+        <select class="modal-select" id="issue-equip">
+          <option value="Carryall 1">Carryall 1 (carrito jardín)</option>
+          <option value="Piscina principal">Piscina principal</option>
+          <option value="Lavandería">Lavandería</option>
+          <option value="Aerotermia ACS edificio A">Aerotermia ACS edificio A</option>
+        </select>
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-label">Descripción</label>
+        <textarea class="modal-textarea" id="issue-desc" placeholder="Ejemplo: batería al 20%, no sube la rampa, olor a quemado..."></textarea>
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-label">Foto (pendiente integrar)</label>
+        <input class="modal-input" id="issue-photo" type="file" accept="image/*" />
+      </div>
+
+      <div class="modal-btn-row">
+        <button class="btn-cancel" id="cancel-btn">Cancelar</button>
+        <button class="btn-send" id="send-btn">Enviar</button>
+      </div>
+
+      <div class="send-note">
+        En la siguiente fase, este botón guardará la incidencia directamente en la hoja de control (Google Sheets).
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== JS INLINE ====== -->
+  <script>
+    // Timestamp simple
+    const tsEl = document.getElementById("timestamp");
+    if (tsEl) {
+      const now = new Date();
+      const fmt = now.toLocaleString("es-ES", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      tsEl.textContent = "Actualizado " + fmt;
+    }
+
+    // Modal control
+    const modal = document.getElementById("modal-overlay");
+    const openBtn = document.getElementById("new-issue-btn");
+    const closeBtn = document.getElementById("modal-close");
+    const cancelBtn = document.getElementById("cancel-btn");
+    const sendBtn = document.getElementById("send-btn");
+
+    function openModal() {
+      modal.style.display = "flex";
+    }
+    function closeModal() {
+      modal.style.display = "none";
+    }
+
+    if (openBtn) openBtn.addEventListener("click", openModal);
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+
+    if (sendBtn) {
+      sendBtn.addEventListener("click", () => {
+        // Aquí es donde luego conectaremos con Google Sheets
+        const equip = document.getElementById("issue-equip").value;
+        const desc = document.getElementById("issue-desc").value;
+        alert("Incidencia registrada (modo demo):\n\n" +
+              "Equipo: " + equip + "\n" +
+              "Descripción: " + desc + "\n\n" +
+              "En la siguiente fase se guardará en Sheets.");
+        closeModal();
+
+        // Limpieza campos
+        document.getElementById("issue-desc").value = "";
+        document.getElementById("issue-photo").value = "";
+        document.getElementById("issue-equip").selectedIndex = 0;
+      });
+    }
+  </script>
+</body>
+</html>
